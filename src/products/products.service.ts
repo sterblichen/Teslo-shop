@@ -32,6 +32,7 @@ export class ProductsService {
           this.productImageRepository.create({ url: img }),
         ),
       });
+      console.log('pedo');
       await this.productRepository.save(product);
 
       return { ...product, images };
