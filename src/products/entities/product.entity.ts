@@ -1,4 +1,10 @@
-import { BeforeInsert, Column, Entity, PrimaryGeneratedColumn } from 'typeorm';
+import {
+  BeforeInsert,
+  BeforeUpdate,
+  Column,
+  Entity,
+  PrimaryGeneratedColumn,
+} from 'typeorm';
 
 @Entity()
 export class Product {
@@ -29,6 +35,8 @@ export class Product {
   @Column({ type: 'text', array: true })
   sizes!: string[];
 
+  @Column({ type: 'text', array: true, default: [] })
+  tags?: string[];
   //tags
   //images
   @Column({ type: 'text' })
@@ -39,6 +47,13 @@ export class Product {
     if (!this.slug) {
       this.slug = this.title;
     }
+    this.slug = this.slug
+      .toLowerCase()
+      .replaceAll(' ', '_')
+      .replaceAll("'", '');
+  }
+  @BeforeUpdate()
+  checkUpdateInsert() {
     this.slug = this.slug
       .toLowerCase()
       .replaceAll(' ', '_')

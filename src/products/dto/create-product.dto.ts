@@ -36,6 +36,11 @@ export class CreateProductDto {
   @IsArray()
   sizes!: string[];
 
+  @IsOptional()
+  @IsString({ each: true })
+  @IsArray()
+  tags?: string[];
+
   @IsIn(['hombre', 'mujer', 'kid', 'unisex'])
   gender!: string;
 }

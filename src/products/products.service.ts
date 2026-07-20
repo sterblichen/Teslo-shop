@@ -10,6 +10,8 @@ import { UpdateProductDto } from './dto/update-product.dto';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Product } from './entities/product.entity';
 import { Repository } from 'typeorm';
+import { PaginationDto } from '../common/dto/pagination.dto';
+import { validate as isUUID } from 'uuid';
 
 @Injectable()
 export class ProductsService {
@@ -30,23 +32,49 @@ export class ProductsService {
     }
   }
 
-  async findAll() {
-    const productcs = await this.productRepository.find();
+  async findAll(paginatioDto: PaginationDto) {
+    const { limit, offset = 0 } = paginatioDto;
+    const productcs = await this.productRepository.find({
+      take: limit,
+      skip: offset,
+    });
+
     return productcs;
   }
 
-  async findOne(id: string) {
-    const product = await this.productRepository.findOneBy({ id });
+  async findOne(term: string) {
+    let product: Product | null = null;
+    if (isUUID(term)) {
+      product = await this.productRepository.findOneBy({ id: term });
+    } else {
+      const queryBuilder = this.productRepository.createQueryBuilder();
+      product = await queryBuilder
+        .where('UPPER(title)=:title or LOWER(slug)=:slug', {
+          title: term.toUpperCase(),
+          slug: term.toLocaleLowerCase(),
+        })
+        .getOne();
+    }
     if (!product) {
-      throw new NotFoundException(`Producto no encontrado, id: ${id}`);
+      throw new NotFoundException(`Producto no encontrado, id: ${term}`);
     }
     return product;
   }
 
-  update(id: number, updateProductDto: UpdateProductDto) {
-    return `This action updates a #${id} product`;
+  async update(id: string, updateProductDto: UpdateProductDto) {
+    const product = await this.productRepository.preload({
+      id: id,
+      ...updateProductDto,
+    });
+    if (!product)
+      throw new BadRequestException(`Producto no encontrado con el id: ${id}`);
+    try {
+      await this.productRepository.save(product);
+      return product;
+    } catch (error) {
+      this.handleDBExeption(error);
+    }
   }
-
   async remove(id: string) {
     const product = await this.findOne(id);
     await this.productRepository.remove(product);
