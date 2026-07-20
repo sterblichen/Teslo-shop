@@ -43,4 +43,9 @@ export class CreateProductDto {
 
   @IsIn(['hombre', 'mujer', 'kid', 'unisex'])
   gender!: string;
+
+  @IsString({ each: true })
+  @IsArray()
+  @IsOptional()
+  images?: string[];
 }

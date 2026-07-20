@@ -10,3 +10,5 @@ services:
       POSTGRES_PASSWORD: ${DB_PASSWORD}
       POSTGRES_DB: ${DB_DATABASE}
       constainer_name: teslodb
+    volumes:
+      - ./postgres:/var/lib/postgresql/data
